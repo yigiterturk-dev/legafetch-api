@@ -1,0 +1,39 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: LegaFetch LangGraph RAG API on Lambda and API Gateway
+
+Globals:
+  Function:
+    Timeout: 60
+    MemorySize: 2048
+    Runtime: python3.12
+
+Resources:
+  RagApi:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      PackageType: Image
+      Events:
+        Query:
+          Type: Api
+          Properties:
+            Path: /{proxy+}
+            Method: ANY
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action:
+                - bedrock:InvokeModel
+                - bedrock:InvokeModelWithResponseStream
+              Resource: '*'
+      Environment:
+        Variables:
+          BEDROCK_MODEL_ID: '{{resolve:ssm:/legafetch/bedrock-model}}'
+          QDRANT_URL: '{{resolve:ssm:/legafetch/qdrant-url}}'
+          QDRANT_API_KEY: '{{resolve:secretsmanager:legafetch/qdrant:SecretString:api_key}}'
+          RAG_API_KEY: '{{resolve:secretsmanager:legafetch/rag:SecretString:api_key}}'
+    Metadata:
+      Dockerfile: Dockerfile
+      DockerContext: .
+      DockerTag: latest

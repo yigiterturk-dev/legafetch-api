@@ -1,0 +1,7 @@
+aws_region              = "eu-central-1"
+environment             = "production"
+vpc_id                  = "vpc-REPLACE_ME"
+public_subnet_ids       = ["subnet-REPLACE_ME_A", "subnet-REPLACE_ME_B"]
+private_subnet_ids      = ["subnet-REPLACE_ME_C", "subnet-REPLACE_ME_D"]
+container_image         = "ACCOUNT_ID.dkr.ecr.eu-central-1.amazonaws.com/legafetch/gateway:bootstrap"
+upstream_api_url        = "https://origin-api.legafetch.com"
